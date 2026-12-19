@@ -1,0 +1,207 @@
+1
+00:00:00,350 --> 00:00:03,577
+Hello. In this video I present my scientific project:
+
+2
+00:00:03,627 --> 00:00:07,967
+participant-level visual evidence preservation for multimodal affective
+
+3
+00:00:08,017 --> 00:00:09,699
+forecasting in conversation.
+
+4
+00:00:10,750 --> 00:00:14,526
+Emotion recognition labels an utterance that has already happened.
+
+5
+00:00:14,576 --> 00:00:18,525
+Forecasting is harder: we must predict how the next speaker will feel
+
+6
+00:00:18,575 --> 00:00:22,525
+before the response exists, and in a multi-party video we do not even
+
+7
+00:00:22,575 --> 00:00:26,525
+know who that speaker will be. Edited videos cut between speakers and
+
+8
+00:00:26,575 --> 00:00:30,119
+listeners, so the most useful cue may be on a listener's face.
+
+9
+00:00:31,170 --> 00:00:34,846
+On the Hi-EF dataset, this evidence is spread across people.
+
+10
+00:00:34,896 --> 00:00:39,068
+Almost half of the samples show three or more people, and the future
+
+11
+00:00:39,118 --> 00:00:43,228
+responder is already visible in nearly 88% of them, yet speaker and
+
+12
+00:00:43,278 --> 00:00:46,643
+responder share a frame in less than 1% of the samples.
+
+13
+00:00:47,690 --> 00:00:49,829
+The project tests one central claim:
+
+14
+00:00:49,879 --> 00:00:53,721
+when the responder is unknown, keeping each participant's visual
+
+15
+00:00:53,771 --> 00:00:58,099
+evidence separate until fusion forecasts emotions better than turn-level
+
+16
+00:00:58,149 --> 00:01:01,382
+aggregation. We split it into four research questions:
+
+17
+00:01:01,432 --> 00:01:05,395
+effectiveness, the source of the gain, whose evidence matters, and
+
+18
+00:01:05,445 --> 00:01:06,611
+generality and cost.
+
+19
+00:01:07,660 --> 00:01:12,060
+Our model, PartiSet, groups the faces of the three observed turns into
+
+20
+00:01:12,110 --> 00:01:16,573
+anonymous participants, turns each participant and turn into one token,
+
+21
+00:01:16,623 --> 00:01:21,023
+and reads these tokens together with speech and scene tokens through a
+
+22
+00:01:21,073 --> 00:01:24,328
+small set encoder with only 0.71 million parameters.
+
+23
+00:01:25,380 --> 00:01:29,984
+Now the demo. This Kaggle notebook retrains the final model with the
+
+24
+00:01:30,034 --> 00:01:34,639
+protocol and seeds of our held-out test run, and reproduces its test
+
+25
+00:01:34,689 --> 00:01:37,445
+result: 25.24% unweighted average recall.
+
+26
+00:01:38,500 --> 00:01:42,604
+Here is a test sample the model has never seen, with the faces detected
+
+27
+00:01:42,654 --> 00:01:46,524
+in each of the three clips. The man, most visible in the last clip,
+
+28
+00:01:46,574 --> 00:01:50,503
+fills slot A. The woman, the second most visible person, becomes the
+
+29
+00:01:50,553 --> 00:01:54,364
+listener slot L. The next speaker will be happy, but this label is
+
+30
+00:01:54,414 --> 00:01:55,651
+hidden from the model.
+
+31
+00:01:56,700 --> 00:02:00,541
+The clip-level ViT baseline leans towards neutral.
+
+32
+00:02:00,591 --> 00:02:05,756
+PartiSet, which keeps one token per participant and turn, forecasts
+
+33
+00:02:05,806 --> 00:02:08,324
+happy with a probability of 0.87.
+
+34
+00:02:09,370 --> 00:02:11,487
+What if we change only the listener?
+
+35
+00:02:11,537 --> 00:02:15,762
+Emptying the listener slot lowers the probability of happy from 0.87 to
+
+36
+00:02:15,812 --> 00:02:19,976
+0.56. With only two people in this scene, using the other participants
+
+37
+00:02:20,026 --> 00:02:24,130
+gives the same result. And with a listener from another conversation,
+
+38
+00:02:24,180 --> 00:02:26,117
+the prediction switches to angry:
+
+39
+00:02:26,167 --> 00:02:29,669
+the model really uses the reactions of the listener in this
+
+40
+00:02:29,719 --> 00:02:30,452
+conversation.
+
+41
+00:02:31,500 --> 00:02:37,688
+The same changes on the whole test set lower unweighted average recall
+
+42
+00:02:37,738 --> 00:02:41,075
+from 25.2% to between 21.6% and 22.8%.
+
+43
+00:02:42,120 --> 00:02:44,225
+Finally, an honest failure case.
+
+44
+00:02:44,275 --> 00:02:47,324
+In this conversation, the next speaker is sad.
+
+45
+00:02:48,370 --> 00:02:52,137
+Both models predict happy, PartiSet even with high confidence.
+
+46
+00:02:52,187 --> 00:02:56,140
+Anticipating a change of emotion remains the main open challenge.
+
+47
+00:02:57,190 --> 00:03:00,033
+To conclude: all four hypotheses are supported.
+
+48
+00:03:00,083 --> 00:03:04,341
+When the responder is unknown, preserve each person's evidence and let
+
+49
+00:03:04,391 --> 00:03:06,496
+fusion decide which source matters.
+
+50
+00:03:06,546 --> 00:03:10,927
+Stronger participant-level affect recognition is the most promising next
+
+51
+00:03:10,977 --> 00:03:11,235
+step.
+
+52
+00:03:12,290 --> 00:03:13,320
+Thank you for watching.

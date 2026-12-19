@@ -1,0 +1,84 @@
+%!TEX TS-program = xelatex
+\documentclass[en]{uet-awesome-thesis}
+
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=4pt}
+\definecolor{psblue}{HTML}{257DE0}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\title{Participant-Level Visual Evidence Preservation for Multimodal Affective Forecasting in Conversation}
+\author{Phạm Trung Hiếu}
+\studentid{MSV: 23020070}
+\major{Information Technology}
+\advisor{TS. Nguyễn Thị Cẩm Vân}
+\university{University of Engineering and Technology}
+\universitycity{Hanoi}
+\degreeyear{2026}
+
+\input{frontmatter/glossaries}
+\makeglossaries
+
+\renewcommand{\listfigurename}{List of Figures}
+\addto\captionsenglish{\renewcommand{\bibname}{References}}
+% float placement: allow several floats per page and avoid half-empty float pages
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+\input{frontmatter/coverpage}
+\pagenumbering{roman}
+
+\input{frontmatter/thanks}
+
+\addcontentsline{toc}{chapter}{Abstract}
+\input{frontmatter/abstract}
+
+\tableofcontents
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+
+\glsaddall
+\printglossary[type=\acronymtype,title=List of Acronyms, toctitle=List of Acronyms]
+\printglossary[type=notation,title=List of Notations, toctitle=List of Notations,nonumberlist]
+
+\newpage
+\pagenumbering{arabic}
+
+\input{chapters/chapter1}
+\input{chapters/chapter2}
+\input{chapters/chapter3}
+\input{chapters/chapter4}
+\input{chapters/chapter5}
+\input{chapters/chapter6}
+\input{chapters/chapter7}
+
+\singlespacing
+
+\clearpage
+\bibliography{refs}
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{plainnat}
+
+\begin{appendices}
+\input{chapters/appendixA}
+\input{chapters/appendixB}
+\end{appendices}
+
+\end{document}

@@ -1,0 +1,71 @@
+\chapter{PartiSet: Preserving Participant-Level Evidence}
+\label{chap:method}
+
+This chapter formalises the task, states the principle behind PartiSet, and describes its three stages: participant grouping, evidence tokens and set-based integration.
+
+\section{Task Formulation}
+
+We observe $T$ consecutive conversational turns $X=(C_1,\dots,C_T)$, where each turn $C_k=(V_k,a_k,w_k)$ contains video frames, audio and a transcript. The forecasting target is the emotion $y_B\in\{1,\dots,K\}$ of the unobserved next turn $C_{T+1}$, spoken by a participant $B$ different from the speaker of $C_T$, with $K=7$ emotion classes (\textit{angry, disgust, fear, happy, neutral, sad, surprise}) and $T=3$. The model estimates $p(y_B \mid X)$ without access to the target turn or to the identity of the future responder. Following Hi-EF \citep{wang2026hief}, the observed turns are called clips I--III and the target turn clip IV.
+
+\section{The Evidence-Preservation Principle}
+
+PartiSet is built on a single principle: \emph{visual evidence should remain separated by participant until multimodal fusion}. Since the responder is unknown, the model cannot decide in advance which face matters; aggregating faces before fusion makes this decision implicitly, in favour of the person with the most screen time. Keeping one unit of evidence per participant and turn defers the decision to fusion, where speech, scene and other turns can inform it.
+
+Two design choices make the principle practical: participants are \emph{anonymous and sample-local}, so no identity labels are needed, and each participant--turn cell becomes a single token, so the representation stays \emph{compact} (Figure~\ref{fig:architecture}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/diag_architecture}
+\caption[Overview of PartiSet]{Overview of PartiSet. Faces of the observed turns are grouped into sample-local identities and assigned to the slots A (most visible in the last turn), L (second most visible) and O (all others). Each slot--turn cell is attention-pooled into one face token, and each turn adds a speech token and a scene token. A learned query token reads the jointly encoded set and produces the forecast.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Participant Grouping}
+
+Faces detected in the observed turns are embedded with a face-recognition network \citep{deng2019arcface} and grouped by average-linkage agglomerative clustering with a cosine-similarity threshold of 0.45, so that each cluster approximates one participant across the observed turns. The clusters are then assigned to three evidence slots according to their visibility in the last observed turn (Figure~\ref{fig:grouping}). The cluster with the most frames in clip III fills the speaker slot A, the second most visible cluster fills the listener slot L, and all remaining clusters share the other-participant slot O. If only one person is visible, slot L stays empty.
+
+Slot A is thus a visual proxy for the last speaker, and slot L a visibility-based proxy for a potential responder rather than an identification of it; the assignment uses observed visual information only.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/diag_grouping}
+\caption[Participant grouping and slot assignment]{Participant grouping. Faces from the three observed clips are embedded and clustered within the sample; clusters are ranked by their number of frames in clip III and mapped to the slots A, L and O. The colours denote latent identities that the model never receives as labels.}
+\label{fig:grouping}
+\end{figure}
+
+\section{Participant Evidence Tokens}
+
+To retain participant-specific cues across turns, PartiSet constructs one visual token per slot and turn. Let $F_{r,k}$ denote the face observations assigned to slot $r$ in turn $k$. Each face $f$ is described by a feature vector $\phi(f)$ that contains facial-expression features (an expression embedding \citep{savchenko2022hsemotion}, expression probabilities, valence and arousal), head pose, face position and size, mouth opening, and relative time within the turn. The observations of each cell are aggregated by attention pooling:
+\begin{equation}
+u_f=\mathrm{MLP}(\phi(f)),\qquad
+\alpha_f=\operatorname*{softmax}_{f\in F_{r,k}}\big(w^{\top}u_f\big),\qquad
+x_{r,k}=\sum_{f\in F_{r,k}}\alpha_f u_f + e^{\mathrm{slot}}_r + e^{\mathrm{turn}}_k ,
+\label{eq:pool}
+\end{equation}
+where $e^{\mathrm{slot}}_r$ and $e^{\mathrm{turn}}_k$ are learned embeddings of the slot and the turn. For a cell without detected faces, the pooled vector is replaced by a learned absence token $a_{r,k}$. This yields $3T$ visual tokens per sample.
+
+\section{Multimodal Evidence Integration}
+
+Each turn also contributes a speech token $s_k$ and a scene token $g_k$:
+\begin{align}
+s_k &= W_t t_k + (W_a a_k)\,\delta_k + W_v v_k + e^{\mathrm{speech}} + e^{\mathrm{turn}}_k,\\
+g_k &= W_s\big[\bar c^{\,\mathrm{frame}}_k;\bar c^{\,\mathrm{face}}_k\big] + e^{\mathrm{scene}} + e^{\mathrm{turn}}_k,
+\end{align}
+where $t_k$ is the CLIP embedding of the transcript \citep{radford2021clip}, $a_k$ a sound-event embedding \citep{guzhov2022audioclip} with availability flag $\delta_k$, and $\bar c^{\,\mathrm{frame}}_k$, $\bar c^{\,\mathrm{face}}_k$ the mean CLIP embeddings of frames and faces. The turn descriptor $v_k$ summarises speaking activity (per-slot mouth--audio synchrony, voice similarity to the last turn \citep{desplanques2020ecapa}, number of identities).
+
+The participant, speech and scene tokens form the evidence set $\mathcal{S}=\{x_{r,k}\}\cup\{s_k\}\cup\{g_k\}$ of $5T=15$ typed tokens. A learned query token $q$ is prepended, and $L=2$ pre-norm set attention blocks \citep{lee2019set}, implemented as Transformer layers \citep{vaswani2017attention} without positional encoding, integrate the set:
+\begin{align}
+H^{(0)}&=[q;\mathcal{S}],\qquad
+Z = H^{(\ell-1)}+\mathrm{MHA}\big(\mathrm{LN}(H^{(\ell-1)})\big),\qquad
+H^{(\ell)} = Z+\mathrm{FFN}\big(\mathrm{LN}(Z)\big),\\
+p(y_B\mid\mathcal{S}) &= \mathrm{softmax}\big(W\,\mathrm{LN}(h^{(L)}_q)\big).
+\end{align}
+The query acts as a learned pooling seed in the sense of \gls{pma}; temporal order enters only through the turn embeddings.
+
+\section{Learning Objective}
+
+The main objective is the cross-entropy $\mathcal{L}_B$ for the responder's emotion. Auxiliary heads predict $y_B$ from the mean face tokens ($\mathcal{L}_{\mathrm{face}}$) and the mean context tokens ($\mathcal{L}_{\mathrm{ctx}}$), and the emotion of speaker A from A's token ($\mathcal{L}_{\mathrm{A}}$):
+\begin{equation}
+\mathcal{L}=\mathcal{L}_B+\lambda\,(\mathcal{L}_{\mathrm{face}}+\mathcal{L}_{\mathrm{ctx}}+\mathcal{L}_{\mathrm{A}}),\qquad \lambda=0.3 .
+\end{equation}
+Modality dropout \citep{neverova2016moddrop} removes either all context tokens or all face tokens during training, and predictions of several seeds are averaged at inference. The fusion model has 0.71M trainable parameters (details in Appendix~\ref{app:impl}).

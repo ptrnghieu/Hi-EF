@@ -1,0 +1,80 @@
+\chapter{Experimental Design}
+\label{chap:design}
+
+This chapter describes the datasets, the evaluation protocol, the comparison models, the metrics and statistical inference, and the controlled comparisons designed to test each hypothesis.
+
+\section{Datasets}
+
+\paragraph{Hi-EF.} Hi-EF \citep{wang2026hief} contains 2,830 forecasting samples from 53 television episodes. Each sample consists of three observed clips and a target clip whose speaker differs from the speaker of the last observed clip; the target emotion belongs to one of seven classes. Figure~\ref{fig:data}a shows the class distribution of the development and test partitions. The classes are moderately imbalanced: \textit{happy} and \textit{neutral} each account for about a quarter of the samples, whereas \textit{fear} is rare (32 development and six test samples).
+
+\paragraph{MELD forecasting adaptation.} To examine generality, we construct a forecasting version of MELD \citep{poria2019meld}, a multi-party dataset from the television series \textit{Friends}. Windows of four consecutive utterances are taken from each dialogue; the first three are observed, the emotion of the fourth is the target, and a window is kept only if the target speaker differs from the preceding one. Preserving the official dialogue partitions yields 5,405/595/1,341 training, development and test windows. Target-turn content and speaker names are excluded from the input. MELD is strongly imbalanced: \textit{neutral} accounts for 47.8\% of the test windows (Figure~\ref{fig:data}b).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_data_classes}
+\caption[Target-emotion distributions]{Target-emotion distributions. (a) Hi-EF development (training and validation) and test partitions. (b) MELD forecasting windows, test partition.}
+\label{fig:data}
+\end{figure}
+
+\paragraph{How distributed is the visual evidence?} Before testing the hypotheses, we characterise the participant structure of Hi-EF on the development data (Figure~\ref{fig:participants}). Of 600 samples analysed for face statistics, 47.2\% show at least three distinct people: a nominally dyadic forecasting task often contains evidence from additional participants. The future responder B is visible in the observed clips in 87.9\% of the 2,421 development samples, appears on screen as a listener in clip III in 47.9\%, and spoke in clip I or II in 50.2\%. Yet A and B share a frame in clip III in only 0.7\% of the samples, consistent with shot/reverse-shot editing, in which speaker and listener evidence appears at different moments. Turn order alone is also an unreliable cue to the responder: the speaker of clip I or II is a third person, neither A nor B, in 38.6\% of the cases. These statistics are diagnostics only; responder information is never used as a model input.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig_participants}
+\caption[Participant and responder statistics on Hi-EF]{Participant and responder statistics on Hi-EF development data. Face-only statistics use 600 samples, voice-related quantities 592 samples, and responder-related quantities all 2,421 samples, with B identified from the target clip for analysis only.}
+\label{fig:participants}
+\end{figure}
+
+\section{Evaluation Protocol}
+
+Consecutive Hi-EF samples can share clips, so all partitions are made at the \emph{episode} level to prevent leakage (Figure~\ref{fig:protocol}). A fixed assignment gives 37 training episodes (1,993 samples), eight validation episodes (428) and eight test episodes (409). The 45 development episodes (2,421 samples) are divided into five episode-disjoint folds; analyses of the development data use out-of-fold predictions for every sample. For the final test evaluation, models are fitted on 40 development episodes and early-stopped on five; the test episodes are never used for model selection. On MELD, models are trained on the training windows, selected on the development windows and evaluated on the test windows.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/diag_protocol}
+\caption[Evaluation protocol]{Evaluation protocol on Hi-EF. (a) Episode-level partition. (b) Five-fold development cross-validation with whole episodes held out. (c) Final test run.}
+\label{fig:protocol}
+\end{figure}
+
+Two development settings are used. \emph{Setting~A} (five seeds) compares PartiSet with the Baseline trained on original and on PartiSet features, and contains the listener-by-turn and truncation analyses. \emph{Setting~B} (ten seeds) contains all controlled variants of PartiSet, trained with the same folds, seeds and early-stopping episodes as its full model; the full model is reproduced exactly in every run of Setting~B, so paired comparisons within it are valid. Comparisons are always made within one setting.
+
+\section{Comparison Models}
+
+\paragraph{ViT configurations.} We retrain the seven ViT-based configurations of \citet{wang2026hief} on our splits for both datasets. They differ in their inputs (face F, body B, scene S, text T, audio A) and in their intra-clip and inter-clip fusion (averaging, Transformer, LSTM--Transformer). The full-modality configuration with Transformer intra-clip and LSTM--Transformer inter-clip fusion is referred to as the \emph{ViT Baseline}.
+
+\paragraph{Feature-matched Baseline.} To separate feature quality from evidence organisation, the Baseline architecture is also trained on the features extracted for PartiSet, while keeping its clip-level visual aggregation. This is the key control for RQ2.
+
+\paragraph{Vision--language model.} Qwen2.5-VL-7B-Instruct \citep{bai2025qwen25vl} is evaluated zero-shot and few-shot (seven labelled examples, one per class, averaged over three example sets). It receives the three observed clips as video with their subtitles, without audio. The protocol is described in Appendix~\ref{app:vlm}.
+
+\section{Metrics and Statistical Inference}
+
+The primary metric is the unweighted average recall (\gls{uar}), the mean of the per-class recalls, which weights every emotion equally and is therefore robust to class imbalance. The weighted average recall (\gls{war}), equal to accuracy, is reported alongside.
+
+Samples from the same episode share characters, scenes and sometimes clips, so they are not independent. All uncertainty statements therefore treat the \emph{episode} (the dialogue on MELD) as the unit of resampling. For a paired comparison of models $a$ and $b$, we compute the difference of the seed-ensemble predictions on all samples and a 95\% percentile \gls{ci} from 2,000 bootstrap draws of whole episodes. We also report the number of episodes in which $a$ has the higher UAR, and the variation over seeds separately from sample uncertainty. The Hi-EF test set contains only eight episodes; the development cross-validation, with 45 episodes, provides the more precise comparisons.
+
+\section{Controlled Comparisons}
+
+The hypotheses are tested with controls that change one aspect of the input or the model while keeping everything else fixed (Table~\ref{tab:controls}). The input controls act on the evidence set only and are applied identically in training and evaluation: each controlled model is retrained from scratch, so that a drop in performance reflects missing information rather than a distribution shift at test time.
+
+\begin{table}[!htbp]
+\centering
+\caption[Controlled comparisons and the hypotheses they test]{Controlled comparisons and the hypotheses they test. All controls of Setting~B keep the features, fusion model, training protocol, folds and seeds of the full model; input controls are applied in training and evaluation.}
+\label{tab:controls}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y c@{}}
+\toprule
+Control & What changes & Tests \\
+\midrule
+Feature-matched Baseline & Baseline architecture trained on PartiSet's features & H2 \\
+Faces pooled per clip & all faces of a turn pooled into one token (no slots) & H2 \\
+Replicated pooling & each slot receives the same pooled frames of its turn (nine face tokens) & H2 \\
+Random grouping & each face frame is assigned to a random slot, identity unused (nine tokens) & H2 \\
+Slot embeddings removed / A--L swapped & role labels removed, or exchanged in half of the samples & H2 \\
+Slot permutation / continuity broken & slots permuted globally, or independently in clips I/II & H2, H3 \\
+Listener emptied / replaced by O & listener slot masked, or filled with the other-participant slot & H3 \\
+Sham listener & listener slot taken from another sample (fixed derangement) & H3 \\
+Oracle responder & the true responder, found with the target clip, used as listener & H3 \\
+Listener by turn / truncation & listener tokens kept only in some turns; clip III shortened & H3 \\
+\bottomrule
+\end{tabularx}
+\end{table}

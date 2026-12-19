@@ -1,0 +1,49 @@
+\renewcommand{\glsmcols}{2}
+\setglossarystyle{mcolindex}
+
+\newacronym{erc}{ERC}{emotion recognition in conversation}
+\newacronym{uar}{UAR}{unweighted average recall}
+\newacronym{war}{WAR}{weighted average recall (accuracy)}
+\newacronym{vlm}{VLM}{vision--language model}
+\newacronym{sab}{SAB}{set attention block}
+\newacronym{pma}{PMA}{pooling by multihead attention}
+\newacronym{cv}{CV}{cross-validation}
+\newacronym{ci}{CI}{confidence interval}
+\newacronym{vit}{ViT}{Vision Transformer}
+\newacronym{clip}{CLIP}{contrastive language--image pre-training}
+\newacronym{mlp}{MLP}{multilayer perceptron}
+\newacronym{ln}{LN}{layer normalisation}
+\newacronym{nll}{NLL}{negative log-likelihood}
+\newacronym{flops}{FLOPs}{floating-point operations}
+\newacronym{emap}{EMAP}{empirical multimodally-additive projection}
+
+\newglossary[nlg]{notation}{not}{ntn}{Notation}
+
+\newglossaryentry{not:X}{name=\ensuremath{X},
+    description={sequence of observed conversational turns},type=notation}
+\newglossaryentry{not:Ck}{name=\ensuremath{C_k},
+    description={turn $k$: video frames $V_k$, audio $a_k$, transcript $w_k$},type=notation}
+\newglossaryentry{not:T}{name=\ensuremath{T},
+    description={number of observed turns ($T=3$)},type=notation}
+\newglossaryentry{not:yB}{name=\ensuremath{y_B},
+    description={emotion of the responder $B$ in the next turn},type=notation}
+\newglossaryentry{not:K}{name=\ensuremath{K},
+    description={number of emotion classes ($K=7$)},type=notation}
+\newglossaryentry{not:r}{name=\ensuremath{r},
+    description={participant slot, $r\in\{\mathrm{A},\mathrm{L},\mathrm{O}\}$},type=notation}
+\newglossaryentry{not:Frk}{name=\ensuremath{F_{r,k}},
+    description={face observations of slot $r$ in turn $k$},type=notation}
+\newglossaryentry{not:phi}{name=\ensuremath{\phi(f)},
+    description={feature vector of face $f$},type=notation}
+\newglossaryentry{not:xrk}{name=\ensuremath{x_{r,k}},
+    description={visual evidence token of slot $r$ in turn $k$},type=notation}
+\newglossaryentry{not:sk}{name=\ensuremath{s_k},
+    description={speech token of turn $k$},type=notation}
+\newglossaryentry{not:gk}{name=\ensuremath{g_k},
+    description={scene token of turn $k$},type=notation}
+\newglossaryentry{not:q}{name=\ensuremath{q},
+    description={learned query token},type=notation}
+\newglossaryentry{not:S}{name=\ensuremath{\mathcal{S}},
+    description={multimodal evidence set},type=notation}
+\newglossaryentry{not:lambda}{name=\ensuremath{\lambda},
+    description={weight of the auxiliary losses},type=notation}

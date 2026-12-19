@@ -1,0 +1,199 @@
+% Conceptual diagrams of the report (one page per figure).
+% Build: xelatex diagrams.tex && pdfseparate diagrams.pdf diag-%d.pdf   (see build_figures.sh)
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,decorations.pathreplacing}
+
+% ---- colour code shared with the data figures (figures/src/style.py)
+\definecolor{ps}{HTML}{257DE0}      % PartiSet
+\definecolor{bl}{HTML}{F47230}      % ViT Baseline
+\definecolor{slotA}{HTML}{1757AC}   % speaker slot A
+\definecolor{slotL}{HTML}{519CED}   % listener slot L
+\definecolor{slotO}{HTML}{B6D5F8}   % other participants O
+\definecolor{speech}{HTML}{F2A600}  % speech token
+\definecolor{scene}{HTML}{008A17}   % scene token
+\definecolor{query}{HTML}{5F5F5F}   % query token
+\definecolor{ink}{HTML}{191919}
+\definecolor{ink2}{HTML}{666666}
+\definecolor{rule}{HTML}{9A9A9A}
+\definecolor{paper}{HTML}{F4F6F8}
+
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  every node/.style={font=\small, text=ink},
+  box/.style={draw=rule, rounded corners=2pt, fill=white, minimum height=7mm, inner sep=3pt, align=center},
+  pane/.style={draw=none, rounded corners=4pt, fill=paper},
+  tok/.style={draw=white, line width=0.6pt, minimum width=5mm, minimum height=5mm, inner sep=0pt, rounded corners=1pt},
+  arr/.style={->, draw=ink2, line width=0.7pt},
+  lab/.style={font=\footnotesize, text=ink2},
+  ptitle/.style={anchor=north west, font=\small\bfseries},
+}
+% person icon: \person{x,y}{colour}{scale}
+\newcommand{\person}[3]{%
+  \begin{scope}[shift={(#1)}, scale=#3]
+    \fill[#2] (0,0.42) circle (0.16);
+    \fill[#2] (-0.27,0) arc[start angle=180, end angle=0, radius=0.27] -- cycle;
+  \end{scope}}
+
+\begin{document}
+
+%======================================================================== 1. motivation
+\begin{tikzpicture}
+  \node[pane, minimum width=7.9cm, minimum height=5.6cm, anchor=north west] at (0,0) {};
+  \node[ptitle] at (0.15,-0.12) {(a) Turn-level aggregation (speaker-centric)};
+  \node[lab, anchor=north west] at (0.15,-0.55) {one vector per turn; the speaker dominates};
+  \foreach \k/\x in {1/1.25, 2/3.95, 3/6.65} {
+    \node[lab, anchor=south] at (\x,-1.4) {Turn T\k};
+    \node[box, minimum width=1.9cm, minimum height=1.3cm] (L\k) at (\x,-2.1) {};
+    \node[tok, fill=bl, minimum width=1.3cm] (t\k) at (\x,-3.4) {};
+    \draw[arr] (L\k.south) -- (t\k.north);
+  }
+  \person{1.0,-2.35}{slotA}{0.85} \person{1.6,-2.35}{slotO}{0.55}
+  \person{3.95,-2.35}{slotL}{0.85}
+  \person{6.4,-2.35}{slotA}{0.85} \person{7.0,-2.35}{slotL}{0.5}
+  \node[box, draw=bl, line width=0.8pt] (f1) at (3.95,-4.75) {Forecast for the responder:\enspace \textit{neutral}\enspace{\color{bl}\boldmath$\times$}};
+  \draw[arr] (t1.south) -- (t1.south |- f1.north);
+  \draw[arr] (t2.south) -- (f1.north);
+  \draw[arr] (t3.south) -- (t3.south |- f1.north);
+
+  \begin{scope}[xshift=8.2cm]
+  \node[pane, minimum width=7.9cm, minimum height=5.6cm, anchor=north west] at (0,0) {};
+  \node[ptitle] at (0.15,-0.12) {(b) Participant-level evidence preservation};
+  \node[lab, anchor=north west] at (0.15,-0.55) {one token per (person, turn); empty cell: absence token};
+  \foreach \k [count=\j] in {1,2,3} \node[lab] at (1.9+\j*0.85,-1.3) {T\k};
+  \foreach \r/\c/\nm [count=\i] in {A/slotA/Speaker A, L/slotL/Listener L, O/slotO/Others O} {
+    \node[lab, anchor=east] at (2.25,-1.25-\i*0.65) {\nm};
+    \foreach \k [count=\j] in {1,2,3} {
+      \ifnum\i=2 \ifnum\j=1
+        \node[tok, fill=white, draw=rule, dashed] (c\r\k) at (1.9+\j*0.85,-1.25-\i*0.65) {};
+      \else \node[tok, fill=\c] (c\r\k) at (1.9+\j*0.85,-1.25-\i*0.65) {}; \fi
+      \else \node[tok, fill=\c] (c\r\k) at (1.9+\j*0.85,-1.25-\i*0.65) {}; \fi
+    }
+  }
+  \node[draw=rule, rounded corners=2pt, fit=(cA1)(cO3), inner sep=4pt] (grid) {};
+  \node[box, draw=ps, line width=0.8pt] (f2) at (3.95,-4.75) {Forecast for the responder:\enspace \textit{happy}\enspace{\color{ps}\checkmark}};
+  \draw[arr] (grid.south) -- node[lab, right] {set encoder} (grid.south |- f2.north);
+  \end{scope}
+\end{tikzpicture}
+
+%======================================================================== 2. research framework
+\begin{tikzpicture}
+  \node[box, draw=ps, line width=0.9pt, text width=14.2cm, fill=ps!6] (claim) at (0.2,0) {\textbf{Central claim.} When the future responder is unknown, \emph{preserving participant-separated visual evidence} until multimodal fusion yields more accurate emotion forecasts than turn-level aggregation.};
+  \foreach \q/\h/\e [count=\n] in {
+    {RQ1. Does preserving participant-level evidence improve forecasting?}/{H1. PartiSet outperforms clip-level fusion models and zero/few-shot VLMs.}/{Hi-EF test, development CV, episode-level CIs},
+    {RQ2. Where does the gain come from: features, capacity or evidence organisation?}/{H2. With matched features and tokens, participant separation beats pooling and random grouping.}/{Feature-matched Baseline; source-preservation controls},
+    {RQ3. Whose evidence, and from which turns, is needed?}/{H3. Listener-slot content contributes genuinely; exact responder identification is not required.}/{Listener controls, sham, oracle, truncation},
+    {RQ4. Does the result generalise, and at what cost?}/{H4. The UAR advantage holds on MELD; the fusion stage is many times lighter.}/{MELD, subgroups, computational cost}} {
+    \node[box, text width=4.5cm, minimum height=1.45cm] (q\n) at (-4.95,-0.75-\n*1.8) {\footnotesize\q};
+    \node[box, text width=4.9cm, minimum height=1.45cm, draw=ps] (h\n) at (0.6,-0.75-\n*1.8) {\footnotesize\h};
+    \node[box, text width=3.6cm, minimum height=1.45cm, fill=paper] (e\n) at (5.55,-0.75-\n*1.8) {\footnotesize\e};
+    \draw[arr] (q\n) -- (h\n); \draw[arr] (h\n) -- (e\n);
+  }
+  \node[lab, font=\footnotesize\bfseries, above=1.5mm of q1] (hq) {Research questions};
+  \node[lab, font=\footnotesize\bfseries, above=1.5mm of h1] (hh) {Hypotheses};
+  \node[lab, font=\footnotesize\bfseries, above=1.5mm of e1] {Empirical evidence};
+  \draw[arr] (claim.south -| hh) -- (hh.north);
+\end{tikzpicture}
+
+%======================================================================== 3. architecture
+\begin{tikzpicture}
+  % ---------- inputs
+  \node[pane, minimum width=3.0cm, minimum height=6.6cm, anchor=north west] at (0,0) {};
+  \node[ptitle, font=\footnotesize\bfseries] at (0.1,-0.1) {Three observed turns};
+  \foreach \k/\y in {I/-0.95, II/-1.75, III/-2.55} \node[box, minimum width=1.0cm, minimum height=0.6cm, font=\footnotesize] (v\k) at (0.8,\y) {clip \k};
+  \node[box, text width=2.45cm, font=\scriptsize] (txt) at (1.5,-3.85) {transcript\\\textit{``Well\ldots{} I'll hold my tongue.''}};
+  \node[box, text width=2.45cm, font=\scriptsize] (aud) at (1.5,-5.3) {audio};
+  % ---------- encoders
+  \node[box, text width=2.75cm, font=\scriptsize] (fe) at (4.65,-1.2) {\footnotesize Face encoder\\ \textcolor{ink2}{ArcFace, HSEmotion}};
+  \node[box, text width=2.75cm, font=\scriptsize] (se) at (4.65,-2.55) {\footnotesize Scene encoder\\ \textcolor{ink2}{CLIP image}};
+  \node[box, text width=2.75cm, font=\scriptsize] (te) at (4.65,-3.85) {\footnotesize Text encoder\\ \textcolor{ink2}{CLIP text}};
+  \node[box, text width=2.75cm, font=\scriptsize] (ae) at (4.65,-5.3) {\footnotesize Audio encoder\\ \textcolor{ink2}{AudioCLIP, ECAPA}};
+  \foreach \k in {I,II,III} { \draw[arr] (v\k.east) -- (fe.west); \draw[arr] (v\k.east) -- (se.west); }
+  \draw[arr] (txt.east) -- (te.west); \draw[arr] (aud.east) -- (ae.west);
+  % ---------- participant evidence set
+  \node[pane, minimum width=4.3cm, minimum height=6.6cm, anchor=north west] at (6.35,0) {};
+  \node[ptitle, font=\footnotesize\bfseries, text width=4.1cm] at (6.45,-0.1) {Participant evidence set};
+  \foreach \r/\c/\tc [count=\i] in {A/slotA/white, L/slotL/white, O/slotO/ink} {
+    \node[box, font=\scriptsize, minimum width=1.9cm, minimum height=0.55cm] (ap\r) at (7.65,-0.45-\i*0.62) {attention pool};
+    \node[tok, fill=\c, minimum width=6mm, font=\scriptsize\bfseries, text=\tc] (x\r) at (9.6,-0.45-\i*0.62) {\r};
+    \draw[arr] (ap\r) -- (x\r);
+    \draw[arr] (fe.east) -- (ap\r.west);
+  }
+  \node[font=\scriptsize, text=ink2, right=1mm of xL] {$x_{r,k}$};
+  \node[box, font=\scriptsize, minimum width=1.9cm, minimum height=0.55cm] (sp) at (7.65,-3.0) {scene projector};
+  \node[tok, fill=scene] (g) at (9.6,-3.0) {}; \node[font=\scriptsize, text=ink2, right=1mm of g] {$g_k$};
+  \node[box, font=\scriptsize, minimum width=1.9cm, minimum height=0.55cm] (spe) at (7.65,-4.25) {speech projector};
+  \node[tok, fill=speech] (s) at (9.6,-4.25) {}; \node[font=\scriptsize, text=ink2, right=1mm of s] {$s_k$};
+  \draw[arr] (sp) -- (g); \draw[arr] (spe) -- (s);
+  \draw[arr] (se.east) -- (sp.west); \draw[arr] (te.east) -- (spe.west); \draw[arr] (ae.east) -- (spe.west);
+  \node[lab, font=\scriptsize, text width=4.0cm, align=center] at (8.5,-5.6) {for each turn $k\in\{\mathrm{I,II,III}\}$:\\ 3 face tokens, 1 speech, 1 scene};
+  % ---------- set encoder
+  \node[pane, minimum width=4.5cm, minimum height=6.6cm, anchor=north west] at (10.95,0) {};
+  \node[ptitle, font=\footnotesize\bfseries] at (11.05,-0.1) {Set encoder};
+  \foreach \c [count=\j] in {query, slotA, slotL, slotO, speech, scene} \node[tok, fill=\c] (k\j) at (11.45+\j*0.55,-1.05) {};
+  \foreach \l [count=\j] in {q, x_A, x_L, x_O, s, g} \node[font=\scriptsize, text=ink2] at (11.45+\j*0.55,-1.5) {$\l$};
+  \node[lab, font=\scriptsize] at (13.38,-1.85) {16 tokens: query + 15 evidence tokens};
+  \node[box, text width=3.6cm, font=\footnotesize, minimum height=1.5cm] (enc) at (13.2,-3.15) {Transformer encoder\\ 2 pre-norm SAB layers\\ \textcolor{ink2}{\scriptsize no positional encoding}};
+  \draw[arr] (13.2,-2.05) -- (enc.north);
+  \node[box, draw=ps, line width=0.8pt, text width=3.6cm, font=\footnotesize] (out) at (13.2,-5.15) {read at the query token\\ LN + linear + softmax\\ $\Rightarrow$ emotion of B in clip IV};
+  \draw[arr] (enc.south) -- (out.north);
+  \draw[arr] (10.15,-2.3) -- (11.25,-2.3) |- (11.75,-1.05);
+\end{tikzpicture}
+
+%======================================================================== 4. participant grouping
+\begin{tikzpicture}
+  \foreach \k/\x in {I/0, II/2.3, III/4.6} {
+    \node[box, minimum width=2.0cm, minimum height=1.5cm, fill=paper, draw=none] (c\k) at (\x,0) {};
+    \node[lab, anchor=south] at (c\k.north) {clip \k};
+  }
+  \person{-0.45,-0.35}{slotL}{0.8} \person{0.35,-0.35}{slotA}{0.8}
+  \person{2.3,-0.35}{slotL}{0.9}
+  \person{4.15,-0.35}{slotA}{0.9} \person{4.85,-0.35}{slotL}{0.6} \person{5.3,-0.35}{slotO}{0.5}
+  \node[box, font=\footnotesize] (emb) at (2.3,-2.0) {\parbox{4.4cm}{\centering face detection\\ + ArcFace embedding}};
+  \foreach \k in {I,II,III} \draw[arr] (c\k.south) -- (emb.north);
+  \node[box, font=\footnotesize] (cl) at (2.3,-3.3) {\parbox{4.4cm}{\centering sample-local clustering\\ (average link, cos $\geq 0.45$)}};
+  \draw[arr] (emb) -- (cl);
+  \node[lab, font=\footnotesize, anchor=west] at (6.45,0.95) {identities in the sample \;|\; frames in clip III};
+  \foreach \c/\n/\w/\s/\tc [count=\i] in {slotA/12/2.0/A/white, slotL/5/0.85/L/white, slotO/2/0.35/O/ink} {
+    \node[tok, fill=\c] (id\i) at (6.7,0.9-\i*0.85) {};
+    \node[font=\footnotesize, anchor=west] at (7.05,0.9-\i*0.85) {cluster \i};
+    \fill[\c] (8.65,0.78-\i*0.85) rectangle ++(\w,0.24);
+    \node[font=\scriptsize, anchor=west] at (8.7+\w,0.9-\i*0.85) {\n};
+    \node[tok, fill=\c, minimum width=8mm, font=\footnotesize\bfseries, text=\tc] (slot\s) at (12.1,0.9-\i*0.85) {\s};
+    \draw[arr] (11.3,0.9-\i*0.85) -- (slot\s.west);
+  }
+  \node[lab, font=\footnotesize, align=left, anchor=west] at (12.65,0.05) {A: most visible\\L: second most visible (listener proxy)\\O: all remaining faces};
+  \draw[arr] (cl.east) -- ++(1.1,0) |- (6.35,-0.8);
+  \node[lab, font=\footnotesize, text width=8.6cm, align=left, anchor=north west] at (6.45,-2.5) {Only observed visual information is used: no target turn, speaker labels or annotated identities. Each face $f$ receives a slot $r(f)\in\{\mathrm{A,L,O}\}$, kept across all three turns.};
+\end{tikzpicture}
+
+%======================================================================== 5. evaluation protocol
+\begin{tikzpicture}
+  \def\w{0.255}
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,0.6) {(a) Episode-level split: 53 episodes, 2,830 samples};
+  \foreach \i in {1,...,37} \fill[slotA] ({(\i-1)*\w},0) rectangle ++(\w-0.04,0.32);
+  \foreach \i in {38,...,45} \fill[slotL] ({(\i-1)*\w},0) rectangle ++(\w-0.04,0.32);
+  \foreach \i in {46,...,53} \fill[bl] ({(\i-1)*\w},0) rectangle ++(\w-0.04,0.32);
+  \node[lab, font=\scriptsize, anchor=north] at ({18.5*\w},-0.05) {training: 37 episodes, 1,993 samples};
+  \node[lab, font=\scriptsize, anchor=north, align=center] at ({41*\w},-0.05) {validation\\8 ep., 428};
+  \node[lab, font=\scriptsize, anchor=north, align=center] at ({49*\w},-0.05) {test\\8 ep., 409};
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,-1.25) {(b) Development CV: 45 episodes (2,421 samples), 5 episode-disjoint folds};
+  \foreach \f in {1,...,5} {
+    \foreach \j in {1,...,5} {
+      \ifnum\j=\f \def\cc{ps}\else\def\cc{slotO}\fi
+      \fill[\cc] ({(\j-1)*2.3},{-1.5-\f*0.36}) rectangle ++(2.22,0.27);
+    }
+    \node[lab, font=\scriptsize, anchor=west] at (11.6,{-1.365-\f*0.36}) {round \f};
+  }
+  \node[lab, font=\scriptsize, anchor=west] at (0,-3.6) {\textcolor{ps}{$\blacksquare$} held-out fold \quad \textcolor{slotO}{$\blacksquare$} training folds \quad (out-of-fold predictions for all 2,421 samples)};
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,-4.25) {(c) Final test run};
+  \fill[slotA] (0,-4.8) rectangle ++(9.15,0.3); \fill[slotL] (9.2,-4.8) rectangle ++(1.25,0.3);
+  \fill[bl] (10.75,-4.8) rectangle ++(2.0,0.3);
+  \node[lab, font=\scriptsize, anchor=north] at (4.6,-4.85) {fit on 40 development episodes};
+  \node[lab, font=\scriptsize, anchor=north, align=center] at (9.82,-4.85) {early stopping\\5 episodes};
+  \node[lab, font=\scriptsize, anchor=north, align=center] at (11.75,-4.85) {test\\8 episodes};
+\end{tikzpicture}
+
+\end{document}

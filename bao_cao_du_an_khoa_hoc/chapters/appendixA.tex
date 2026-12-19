@@ -1,0 +1,32 @@
+\chapter{Implementation Details}
+\label{app:impl}
+
+\paragraph{Feature extraction.} Faces are sampled at 4 frames per second, with at most 32 frames per clip and 24 observations per participant--turn cell. ArcFace embeddings \citep{deng2019arcface} are clustered within each sample by average linkage with a cosine-similarity threshold of 0.45. Each face is represented by 128 PCA-reduced HSEmotion features \citep{savchenko2022hsemotion}, fitted within each fold, and 18 expression and geometric features (146 dimensions). CLIP \citep{radford2021clip} encodes frames, faces and transcripts; AudioCLIP \citep{guzhov2022audioclip} represents audio, and ECAPA voice embeddings \citep{desplanques2020ecapa} provide voice similarity. The turn descriptor $v_k$ has nine dimensions.
+
+\paragraph{Training.} Table~\ref{tab:hyper} lists the architecture and optimisation settings of PartiSet and of the retrained ViT Baseline. All values were fixed before the held-out test evaluation. Checkpoints are selected by held-out UAR. Hi-EF results use ten seeds in Setting~B of the development cross-validation, five seeds in Setting~A and five for the test run; MELD experiments use three seeds.
+
+\paragraph{Baseline reproduction.} The seven ViT configurations of \citet{wang2026hief} are retrained on the same splits as PartiSet. Because the released baseline features omit the body branch, it is reconstructed from 16 evenly spaced frames per clip: YOLOv8-small detects people (confidence at least 0.4, height at least 64 pixels) and CLIP ViT-B/32 encodes the largest person crop of each frame. PartiSet does not use body features.
+
+\begin{table}[h]
+\centering
+\caption[Implementation and training hyper-parameters]{Implementation and training hyper-parameters of PartiSet and the retrained ViT Baseline.}
+\label{tab:hyper}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Component & Setting \\
+\midrule
+Face sampling & 4 fps, at most 32 frames per clip and 24 per slot cell \\
+Identity clustering & ArcFace, average linkage, cosine 0.45 \\
+Frame features & HSEmotion PCA 128 (per fold) + 18 geometric and expression features \\
+Voice & ECAPA, same speaker if cosine $\geq$ 0.35 \\
+Encoder & 2 pre-norm SABs, width 128, 4 heads, FFN 512, dropout 0.2 \\
+Head & LN, dropout 0.3, linear \\
+Auxiliary weights & 0.3 (faces, context, speaker A) \\
+Modality dropout & context 0.3, otherwise faces 0.15 \\
+Optimiser & AdamW, learning rate $3\cdot10^{-4}$, weight decay $10^{-2}$, batch 64 \\
+Schedule & at most 80 epochs, patience 12 on held-out UAR \\
+ViT Baseline & AdamW, learning rate $10^{-4}$, weight decay $10^{-5}$, batch 32, 50 epochs \\
+\bottomrule
+\end{tabularx}
+\end{table}

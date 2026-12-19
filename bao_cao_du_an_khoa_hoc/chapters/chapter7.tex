@@ -1,0 +1,8 @@
+\chapter{Conclusion and Future Work}
+\label{chap:conclusion}
+
+This report asked how visual evidence should be organised for emotion forecasting when the future responder is unknown. We argued that turn-level aggregation mismatches the turn as a temporal unit and the participant as a source of evidence, and proposed PartiSet, which preserves participant-separated evidence until fusion with anonymous participant groups, one token per participant and turn, and a compact set encoder.
+
+Preserving participant-level evidence improves forecasting on Hi-EF over all retrained ViT configurations and over a large vision--language model (RQ1). The improvement survives matched features and, at an equal token budget, depends on grouping evidence by participant rather than on the number of tokens or on role labels (RQ2). The listener slot contributes through its content, evidence from earlier turns complements the last turn, and accurate identification of the responder is unnecessary (RQ3). The UAR advantage carries over to MELD and across conversation types, with a fusion stage that is one to two orders of magnitude lighter than the Baseline (RQ4). Beyond the specific model, the findings support a general principle for multi-party multimodal learning: \emph{preserve the sources of evidence, and let fusion decide which source matters}.
+
+\paragraph{Future work.} First, the oracle analyses show that stronger participant-level affect recognition would yield substantial gains. Second, forecasting \emph{changes} of emotion calls for models of interpersonal dynamics, and the principle should be tested on unedited recordings and longer histories.

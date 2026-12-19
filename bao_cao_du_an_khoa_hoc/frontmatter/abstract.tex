@@ -1,0 +1,23 @@
+\abstractpage{
+Affective forecasting in conversation estimates the emotion of a response that has \emph{not yet occurred}: its content, voice, facial behaviour and, in multi-party settings, the identity of its speaker are unobserved. In edited conversational videos, affective evidence is distributed across speakers and listeners over several turns, whereas existing methods aggregate visual information at the turn level and may thereby lose the source of each cue. This report studies the hypothesis that \emph{preserving participant-separated visual evidence} until multimodal fusion improves forecasting when the future responder is unknown.
+
+We propose PartiSet, a lightweight forecaster that groups observed faces into anonymous, sample-local participants, represents each (participant, turn) pair by one token, and integrates these tokens with speech and scene context through a set encoder with 0.71M parameters, without identity annotations or responder information. Four research questions are tested on Hi-EF and a forecasting adaptation of MELD with episode-level statistical inference. On the Hi-EF test set, PartiSet reaches 25.24\% UAR and 36.43\% WAR, 3.94 and 5.13 percentage points above the retrained ViT Baseline. With matched input features the advantage remains 3.37 UAR points across 45 development episodes; with matched tokens and frames, participant separation exceeds replicated pooling and random grouping by 1.37 and 1.20 UAR points. Retrained controls show that the content of the listener slot contributes genuinely, while accurate identification of the responder brings no aggregate improvement. The fusion stage of PartiSet is about 48 times smaller in parameters and 63--111 times cheaper in FLOPs. The results support participant-level organisation of visual evidence as a representation principle for multimodal affective forecasting.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} emotion forecasting, multi-party conversation, multimodal learning, participant-level representation, set-based modelling.
+
+\newpage
+\begin{center}
+    \vspace*{1pt}
+\Large \textcolor{Crimson}{\textit{Bảo toàn bằng chứng thị giác mức người tham gia cho dự báo cảm xúc đa phương thức trong hội thoại}} \normalsize\\
+\vspace*{15pt}
+	{\bf Tóm tắt} \rm
+\end{center}
+
+Dự báo cảm xúc trong hội thoại đòi hỏi ước lượng cảm xúc của một lượt phản hồi \emph{chưa xảy ra}: nội dung, giọng nói, nét mặt và trong hội thoại nhiều người, cả danh tính của người phản hồi đều chưa được quan sát. Trong các video hội thoại được biên tập, bằng chứng cảm xúc thường phân tán giữa người nói và người nghe qua nhiều lượt, trong khi các phương pháp hiện có tổng hợp thông tin thị giác ở mức lượt và vì vậy có thể làm mất nguồn gốc của từng tín hiệu. Báo cáo này nghiên cứu giả thuyết rằng \emph{bảo toàn bằng chứng thị giác tách biệt theo từng người tham gia} cho đến bước hợp nhất đa phương thức sẽ cải thiện dự báo khi người phản hồi tương lai chưa được biết.
+
+Chúng tôi đề xuất PartiSet, một khung dự báo gọn nhẹ nhóm các khuôn mặt quan sát được thành những người tham gia ẩn danh trong phạm vi từng mẫu, biểu diễn mỗi cặp (người tham gia, lượt) bằng một token, và tích hợp chúng với ngữ cảnh lời nói và khung cảnh bằng một bộ mã hoá tập hợp chỉ với 0.71 triệu tham số, không cần nhãn danh tính hay thông tin về người phản hồi. Bốn câu hỏi nghiên cứu được kiểm định trên Hi-EF và một phiên bản dự báo của MELD, với suy luận thống kê theo đơn vị episode. Trên tập kiểm tra Hi-EF, PartiSet đạt 25.24\% UAR và 36.43\% WAR, cao hơn ViT Baseline được huấn luyện lại 3.94 và 5.13 điểm phần trăm. Với cùng đặc trưng đầu vào, lợi thế vẫn là 3.37 điểm UAR trên 45 episode phát triển; với cùng số token và cùng khung hình, việc phân tách theo người tham gia cao hơn gộp sao chép và phân nhóm ngẫu nhiên lần lượt 1.37 và 1.20 điểm UAR. Các đối chứng được huấn luyện lại cho thấy nội dung của slot người nghe đóng góp thực sự, trong khi định danh chính xác người phản hồi không mang lại cải thiện tổng thể. Tầng hợp nhất của PartiSet nhẹ hơn khoảng 48 lần về tham số và 63--111 lần về FLOPs. Kết quả ủng hộ việc tổ chức bằng chứng thị giác theo người tham gia như một nguyên lý biểu diễn cho dự báo cảm xúc đa phương thức.
+
+\vspace{6pt}
+\noindent\textbf{Từ khoá:} dự báo cảm xúc, hội thoại nhiều người, học đa phương thức, biểu diễn theo người tham gia, mô hình tập hợp.
+}

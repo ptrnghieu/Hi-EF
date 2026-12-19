@@ -1,0 +1,58 @@
+\chapter{Introduction}
+\label{chap:intro}
+
+\section{Background}
+
+Emotions in conversation do not arise in isolation: every response is shaped by what was just said, how it was said, and the reactions visible on the faces of everyone present. Psychology has long described mechanisms such as emotional contagion \citep{hatfield1994contagion} and emotional inertia \citep{kuppens2010inertia}, through which a person's affective state is influenced both by their own history and by the expressions of others. The ability to \emph{anticipate} how the next person will feel is therefore a core competence of natural communication \citep{wilson2003affective}, and a prerequisite for dialogue systems, virtual assistants and social robots that respond in time rather than only after an emotion has been displayed.
+
+Most computational work on emotion in conversation addresses \emph{recognition}: given an utterance that has already occurred, the task is to identify its emotion \citep{poria2019emotion}. In \gls{erc}, the target is fully observed; its words, prosody and facial behaviour are available, and models can organise all evidence around a known speaker \citep{hazarika2018icon,majumder2019dialoguernn,ghosal2019dialoguegcn,shi2023multiemo}. Emotion \emph{forecasting} poses a fundamentally different problem. The target turn has not yet happened, so a model must infer the emotion of a future response from the preceding interaction alone \citep{wang2020sentiment,li2021emotion,koga2024forecasting}. The Hi-EF benchmark \citep{wang2026hief} extends this problem to multi-party video conversations, where even the identity of the next responder is unknown at prediction time.
+
+\section{Problem Statement}
+
+This information setting creates a distinct challenge for the representation of visual evidence. Edited conversational videos alternate between speakers and listeners, and listeners' facial reactions can carry affective cues that differ markedly from those of the speaker \citep{ng2022learning,tran2024dim}. When the future responder is unknown, the most informative cues may belong to someone who is \emph{not} the current speaker. Existing multimodal models for Hi-EF, however, aggregate visual information at the frame level and then at the turn level: each turn is compressed into a single vector before it is fused with other modalities \citep{wang2026hief}. Such aggregation respects the turn as a temporal unit, but not the participant as a \emph{source} of evidence. We refer to this as the \emph{turn--participant representation mismatch}.
+
+As Figure~\ref{fig:motivation} illustrates, under turn-level aggregation the face with the most screen time dominates the vector of each turn, whereas participant-level preservation keeps each person in each turn as a separate unit of evidence, so that a listener's smile in an earlier turn can inform the forecast.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/diag_motivation}
+\caption[The turn--participant representation mismatch]{Two ways of organising visual evidence for emotion forecasting. (a) Turn-level aggregation compresses all faces of a turn into one vector, so the person with the most screen time dominates the representation. (b) Participant-level preservation keeps one token per (person, turn) pair, including an absence token when a person is not visible, and lets a set encoder decide which evidence is relevant to the unknown responder.}
+\label{fig:motivation}
+\end{figure}
+
+The central question of this project is therefore: \emph{how can visual evidence from multiple participants be preserved and exploited before it is known who will respond?} The question concerns a basic representational choice in multimodal learning \citep{baltrusaitis2019multimodal}: which units should be preserved until fusion, and which can safely be aggregated early.
+
+\section{Research Questions and Hypotheses}
+
+The central claim of this report is the following: \emph{when the future responder is unknown, preserving participant-separated visual evidence until multimodal fusion yields more accurate emotion forecasts than turn-level aggregation.} We decompose this claim into four research questions, each tied to a falsifiable hypothesis (Figure~\ref{fig:framework}).
+
+\begin{description}[leftmargin=0pt, labelsep=0.5em]
+\item[RQ1 -- Effectiveness.] Does preserving participant-level evidence improve forecasting over turn-level fusion models and large vision--language models?\\
+\emph{H1: PartiSet attains higher UAR and WAR than the ViT configurations retrained on the same splits, and higher than a \gls{vlm} used zero-shot and few-shot.}
+
+\item[RQ2 -- Source of the gain.] Does the improvement come from feature quality, from model capacity, or from organising evidence by participant?\\
+\emph{H2: With matched input features, PartiSet still outperforms the Baseline; with matched features, token count and frames, participant separation still outperforms pooling and random grouping.}
+
+\item[RQ3 -- Whose evidence, and when.] Do listener evidence and earlier turns contribute genuinely, and is accurate identification of the responder necessary?\\
+\emph{H3: Replacing the content of the listener slot with unrelated evidence lowers performance even when the model is retrained under that change; accurate responder identification brings no aggregate improvement over a visibility-based proxy.}
+
+\item[RQ4 -- Generality and efficiency.] Does the advantage hold on another dataset, across conversation types, and at low computational cost?\\
+\emph{H4: The UAR advantage holds on MELD and across groups defined by the number of visible people; the fusion stage of PartiSet is many times lighter than that of the Baseline.}
+\end{description}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/diag_framework}
+\caption[Research framework]{Research framework of the report. The central claim is decomposed into four research questions, each linked to a falsifiable hypothesis and to the empirical evidence reported in Chapter~\ref{chap:results}.}
+\label{fig:framework}
+\end{figure}
+
+\section{Contributions}
+
+\begin{itemize}
+\item \textbf{Conceptually,} we identify and analyse the turn--participant representation mismatch in multimodal emotion forecasting, and show that visual evidence in Hi-EF is genuinely distributed: almost half of the samples show three or more people, and the future responder is already visible in the observed turns in 87.9\% of the samples.
+\item \textbf{Methodologically,} we propose PartiSet, a lightweight forecaster that preserves participant-separated visual evidence across the observed turns and integrates it with verbal, acoustic and scene context through a set encoder, without identity annotations or responder information.
+\item \textbf{Empirically,} we build controlled comparisons with matched features, token budgets and training protocol, together with episode-level inference, which separate the contributions of feature quality, source separation, listener-slot content and responder identification.
+\end{itemize}
+
+Chapters~\ref{chap:related}--\ref{chap:conclusion} cover related work, the method, the experimental design, the results, their discussion, and conclusions.

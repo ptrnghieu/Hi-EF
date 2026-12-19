@@ -1,0 +1,39 @@
+\chapter{Discussion}
+\label{chap:discussion}
+
+\section{Synthesis of the Evidence}
+
+Table~\ref{tab:verdicts} brings together the evidence: each hypothesis is supported by a comparison in which only the factor under test changes.
+
+\begin{table}[!htbp]
+\centering
+\caption[Summary of the evidence for each hypothesis]{Summary of the evidence for each hypothesis. Differences are in UAR points with 95\% episode-level intervals.}
+\label{tab:verdicts}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+ & Key evidence & Verdict \\
+\midrule
+H1 & best Hi-EF UAR and WAR; $+3.94$ $[1.22, 7.91]$ over the Baseline (test), $+5.35$ $[3.20, 7.41]$ (45 episodes) & supported \\
+H2 & $+3.37$ $[1.70, 4.85]$ with matched features; $+1.37$ and $+1.20$ over replicated pooling and random grouping & supported \\
+H3 & sham listener $-2.88$ $[-4.22, -1.39]$, below an empty slot; oracle responder 26.44 vs.\ proxy 26.62 & supported \\
+H4 & best supervised MELD UAR; $+3.2$/$+3.5$ for $\leq$2/$\geq$3 people; 48$\times$ fewer parameters & supported (UAR, cost) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Preservation Rather Than Identification}
+
+The most consistent message is that what matters is \emph{keeping evidence apart}, not \emph{naming} it: at an equal token budget, grouping by participant beats identity-free distributions of the same frames while role labels matter little; a retrained model given a listener from another conversation is worse than one with no listener; and the true future responder does not improve on a visibility-based proxy.
+
+Participant grouping only needs to keep people apart; the set encoder, informed by speech, scene and other turns, determines which participant matters, without identity annotations or a model of turn-taking. The results also qualify the search for richer cross-modal structure \citep{tsai2019mult}: structural additions bring no measurable benefit, while the choice of the \emph{unit} preserved until fusion makes a consistent difference.
+
+\section{Intrinsic Difficulty of Forecasting}
+
+Forecasting remains difficult. PartiSet is far more accurate when the responder repeats the emotion of the preceding speaker (55.9\% accuracy) than when the emotion changes (28.0\%), and this pattern is shared by all models: 69--73\% of the samples that either PartiSet or a Baseline gets wrong are missed by both. Anticipating a change of emotion is thus a common bottleneck.
+
+Oracle diagnostics, which use ground-truth emotions for analysis only, show the room for improvement. Adding the true emotion of the preceding speaker to a linear probe on PartiSet's predictions raises UAR from 24.73\% to 27.51\%, whereas emotions predicted by a recogniser add little. In the subset where the responder has an earlier annotated turn, simply reusing that emotion achieves 39.18\% UAR, against 27.39\% for PartiSet on the same subset.
+
+\section{Limitations}
+
+The Hi-EF test set (409 samples, eight episodes, six \textit{fear} examples) limits the precision of test-set comparisons; in particular, the advantage over the strongest ViT configuration ($+1.01$ UAR points) has an interval that includes zero, so the 45-episode development cross-validation carries the controlled comparisons. Participant grouping relies on face similarity and visibility in edited television conversations; its robustness to other filming conditions, imperfect detections and naturalistic interaction remains to be tested. On MELD, WAR is dominated by the prevalence of \textit{neutral}. Responder groups and oracle analyses rely on automatic responder identification and serve only to interpret the model.

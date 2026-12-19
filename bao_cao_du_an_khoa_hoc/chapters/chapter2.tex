@@ -1,0 +1,52 @@
+\chapter{Related Work}
+\label{chap:related}
+
+This chapter situates the project within four lines of research and identifies the gap it addresses.
+
+\section{Emotion Recognition in Conversation}
+
+\gls{erc} identifies the emotional states of observed utterances \citep{poria2019emotion}. Early approaches model speaker-specific emotional dynamics explicitly, through interactive memory networks \citep{hazarika2018icon}, recurrent trackers of speaker state \citep{majumder2019dialoguernn}, or conversational graphs that encode relations between utterances \citep{ghosal2019dialoguegcn,shen2021dagerc}. More recent methods fuse text, audio and vision \citep{hu2022unimse,shi2023multiemo}, and multimodal large language models add explanations \citep{cheng2024emotionllama,lian2025affectgpt}.
+
+These approaches share one assumption: the target utterance is observed, usually together with the identity of its speaker. This allows visual evidence to be organised around a known person, by selecting the speaker's face, tracking its expressions and fusing them with the speaker's own words. FacialMMT \citep{zheng2023facialmmt} is a representative example: it clusters and matches faces in order to select the visual sequence that belongs to the speaker of a known utterance.
+
+\begin{table}[!htbp]
+\centering
+\caption[Position of this project among related settings]{Position of this project among related settings. ``Target observed'': the content of the turn to be predicted is available at inference; ``Visual unit'': the unit preserved until fusion.}
+\label{tab:positioning}
+\small
+\begin{tabularx}{\textwidth}{@{}Y c c c Y@{}}
+\toprule
+Setting & \makecell{Target\\observed} & \makecell{Target speaker\\known} & \makecell{Uses\\vision} & Visual unit \\
+\midrule
+Multimodal ERC \citep{shi2023multiemo,zheng2023facialmmt} & yes & yes & yes & speaker of the utterance \\
+Text-based forecasting \citep{wang2020sentiment,koga2024forecasting} & no & -- & no & -- \\
+Listener-response models \citep{ng2022learning,tran2024dim} & -- & yes & yes & known speaker--listener pair \\
+Multimodal forecasting on Hi-EF \citep{wang2026hief} & no & no & yes & frame, then clip \\
+\textbf{PartiSet (this report)} & \textbf{no} & \textbf{no} & \textbf{yes} & \textbf{participant $\times$ turn} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Emotion Forecasting}
+
+Emotion forecasting estimates the affective state of a future conversational turn before it occurs. Early studies focused on text \citep{wang2020sentiment,li2021emotion}, and recent results show that the task remains difficult even for large language models \citep{koga2024forecasting}. Hi-EF \citep{wang2026hief} brings forecasting to multi-party video: from three observed turns, a model must predict the emotion of the person who speaks in the fourth turn, someone other than the speaker of the last observed turn. Its reference models encode faces, bodies and scenes with ResNet18, I3D or ViT backbones and fuse within and across clips; in every configuration, visual information is aggregated at the clip level before fusion.
+
+Because the responder is unknown, speaker-centric modelling has no anchor: there is no ``target speaker'' around whom evidence can be organised. This calls for representations that exploit affective evidence from \emph{several} observed participants without relying on the identity of the future responder.
+
+\section{Multimodal Learning}
+
+Multimodal learning studies how to represent and fuse information from heterogeneous sources \citep{baltrusaitis2019multimodal}. Multimodal Transformers with cross-modal attention \citep{tsai2019mult} and shared embedding spaces such as CLIP and ImageBind \citep{radford2021clip,girdhar2023imagebind} have become standard tools. A recurring concern is modality imbalance \citep{wang2020makes,peng2022balanced,wei2024diagnosing}, often countered with modality dropout \citep{neverova2016moddrop}. To test whether a model truly exploits cross-modal interactions, \citet{hessel2020emap} propose comparing it with its best additive projection.
+
+These works treat the \emph{modality} as the unit of fusion; multi-party conversation adds a dimension \emph{within} the visual modality, since faces belong to different people.
+
+\section{Person-Centric Modelling of Video}
+
+Actor-centric models represent video through human entities and their relations \citep{sun2018actor,girdhar2019video}. Listener-response models learn the interactive facial behaviour of speakers and listeners \citep{ng2022learning,tran2024dim,lai2025listening}, and large egocentric datasets \citep{grauman2022ego4d,grauman2024egoexo4d} have stimulated work on anticipating future behaviour from video \citep{girdhar2021anticipative}. These models, however, assume identified participants or do not concern the emotion of the next responder.
+
+\section{Set-Based and Object-Centric Representations}
+
+Deep Sets \citep{zaheer2017deep} and the Set Transformer \citep{lee2019set} provide permutation-invariant architectures for set-structured data; set attention blocks (\gls{sab}) and pooling by multihead attention (\gls{pma}) integrate a variable number of elements. Object-centric methods such as Slot Attention \citep{locatello2020slot,seitzer2023dinosaur} and the Perceiver family \citep{jaegle2021perceiver,jaegle2022perceiverio} organise their input into a small number of structured tokens. PartiSet follows the same spirit but applies it to a socially meaningful unit: each token corresponds to one anonymous participant in one conversational turn.
+
+\section{Research Gap}
+
+As Table~\ref{tab:positioning} summarises, \gls{erc} knows both the target and its speaker, text-based forecasting does not use visual evidence, multimodal forecasting models for Hi-EF aggregate vision per clip, and person-centric models assume known identities. No prior work has tested, in a controlled way, whether preserving visual evidence per participant improves emotion forecasting when the responder is unknown, and where such an improvement comes from. This is the gap addressed by the present report.

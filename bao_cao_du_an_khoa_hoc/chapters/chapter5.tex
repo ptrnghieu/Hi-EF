@@ -1,0 +1,186 @@
+\chapter{Results}
+\label{chap:results}
+
+This chapter reports the evidence for each research question in turn; intervals are 95\% episode-level bootstrap intervals.
+
+%=====================================================================
+\section{RQ1: Does Participant-Level Evidence Improve Forecasting?}
+\label{sec:rq1}
+
+\paragraph{Held-out performance.} Table~\ref{tab:main} reports forecasting performance on the held-out Hi-EF and MELD test sets. On Hi-EF, PartiSet reaches 25.24\% UAR and 36.43\% WAR, the highest values on both metrics among all evaluated models. Relative to the ViT Baseline (21.30\% / 31.30\%), this is a gain of 3.94 UAR and 5.13 WAR points. PartiSet also exceeds every other retrained ViT configuration, whose UAR ranges from 19.01\% to 24.23\%, and both settings of Qwen2.5-VL, which remain below 18\% UAR and 24\% WAR despite access to the raw video and subtitles.
+
+\begin{table}[!htbp]
+\centering
+\caption[Forecasting performance on the held-out test sets]{Emotion forecasting performance (\%) on the held-out Hi-EF and MELD test sets. All ViT configurations are retrained on the same splits. F: face; B: body; S: scene; T: text; A: audio; V: video input to Qwen2.5-VL. Best value per column in bold.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}l l l l cc cc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Fusion} & \multicolumn{2}{c}{Hi-EF} & \multicolumn{2}{c}{MELD} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Model & Inputs & Intra-clip & Inter-clip & UAR & WAR & UAR & WAR \\
+\midrule
+ViT & F,B,S & Trans & LSTM+Trans & 21.62 & 32.27 & 14.87 & 46.09 \\
+ViT & F,B,S,A & Trans & LSTM+Trans & 22.72 & 33.74 & 15.05 & \textbf{46.16} \\
+ViT & F,B,S,T & Trans & LSTM+Trans & 20.82 & 30.81 & 14.97 & 45.64 \\
+ViT & F,B,S,T,A & Avg & Avg & 22.84 & 32.52 & 14.41 & \textbf{46.16} \\
+ViT & F,B,S,T,A & Trans & Avg & 24.23 & 32.76 & 16.42 & 38.85 \\
+ViT & F,B,S,T,A & Avg & LSTM+Trans & 19.01 & 28.85 & 15.14 & 40.64 \\
+ViT Baseline & F,B,S,T,A & Trans & LSTM+Trans & 21.30 & 31.30 & 15.27 & 45.34 \\
+\midrule
+Qwen2.5-VL, zero-shot & V,T & -- & -- & 15.75 & 21.76 & 22.65 & 25.80 \\
+Qwen2.5-VL, few-shot & V,T & -- & -- & 17.80 & 23.88 & \textbf{24.85} & 23.19 \\
+\midrule
+\textcolor{psblue}{\textbf{PartiSet}} & F,S,T,A & Set & Set & \textbf{25.24} & \textbf{36.43} & 16.85 & 39.30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Uncertainty at the episode level.} Figure~\ref{fig:forest} places these differences in the context of episode-level uncertainty. On the test set, the advantage over the ViT Baseline is $+3.94$ UAR points with a 95\% interval of $[1.22, 7.91]$ and $+5.13$ WAR points $[0.67, 10.29]$, and PartiSet has the higher UAR in six of the eight test episodes. The interval excludes zero for four of the seven ViT configurations and for the zero-shot VLM ($+9.49$, $[3.39, 13.95]$). Against the strongest configuration on UAR (Trans/Avg), the point advantage is $+1.01$ UAR and $+3.67$ WAR points. The 45-episode development cross-validation gives tighter estimates: PartiSet exceeds the Baseline by $+5.35$ UAR points $[3.20, 7.41]$ and is better in 32 of 45 episodes.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_forest_main}
+\caption[Paired differences with episode-level uncertainty]{Paired differences between PartiSet and each comparison model, with 95\% intervals from resampling whole episodes. Positive values favour PartiSet; filled markers indicate intervals that exclude zero. Upper block: Hi-EF test set; lower block: Hi-EF development cross-validation (Setting~A).}
+\label{fig:forest}
+\end{figure}
+
+\paragraph{Where the gain appears.} Figure~\ref{fig:recall} breaks the test performance down by class. The gains are concentrated in the frequent and moderately frequent classes: recall for \textit{happy} rises from 42.0\% to 50.0\%, for \textit{neutral} from 46.1\% to 52.8\%, and for \textit{sad} from 11.7\% to 23.3\%, while \textit{angry} remains at a similar level (49.4\% and 48.1\%).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_class_recall}
+\caption[Class-wise results on the Hi-EF test set]{Class-wise results on the Hi-EF test set. (a) Recall per class of the ViT Baseline and PartiSet; numbers of test samples in parentheses. (b) Row-normalised confusion matrix of PartiSet (empty cells are zero).}
+\label{fig:recall}
+\end{figure}
+
+\paragraph{Consistency across episodes and seeds.} An aggregate gain could arise from a few favourable episodes. Figure~\ref{fig:episodes}a shows the per-episode UAR differences between PartiSet and the feature-matched Baseline over the 45 development episodes: PartiSet is better in 29 episodes, with a median difference of $+1.26$ points. The gain is also not an artefact of seed selection (Figure~\ref{fig:episodes}b): every PartiSet seed (23.88--25.60\% UAR) lies above every seed of the feature-matched Baseline (20.62--22.31\%) and of the original Baseline (18.76--20.58\%).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_episodes}
+\caption[Consistency across episodes and seeds]{Consistency on the Hi-EF development cross-validation (Setting~A). (a) UAR difference between PartiSet and the Baseline with PartiSet's features within each of the 45 episodes, sorted. (b) UAR of each seed; horizontal bars mark the seed means.}
+\label{fig:episodes}
+\end{figure}
+
+Overall, H1 is supported on Hi-EF: the gains over the Baseline hold at the episode level, across most episodes and across all seeds.
+
+%=====================================================================
+\section{RQ2: Where Does the Gain Come From?}
+\label{sec:rq2}
+
+\paragraph{Features versus representation.} PartiSet differs from the Baseline both in its input features and in how it organises and fuses them. Table~\ref{tab:decomp} separates the two. Replacing the Baseline's original features with PartiSet's features raises its UAR from 21.27\% to 23.25\% ($+1.98$ points). With the same features, PartiSet raises UAR further to 26.62\%, a gain of $+3.37$ points $[1.70, 4.85]$ and of $+5.20$ WAR points $[3.37, 7.01]$, better in 29 of 45 episodes. About two thirds of the total improvement therefore comes from the representation and fusion of the evidence rather than from the features themselves.
+
+\begin{table}[!htbp]
+\centering
+\caption[Decomposition of the gain on the development data]{Decomposition of the gain on the Hi-EF development cross-validation (Setting~A, five seeds, 45 episodes). Differences are relative to the row above, with 95\% episode-level intervals for the last row.}
+\label{tab:decomp}
+\small
+\begin{tabularx}{\textwidth}{@{}l cc Y@{}}
+\toprule
+Model & UAR & WAR & Step \\
+\midrule
+ViT Baseline, original features & 21.27 & 31.68 & -- \\
+ViT Baseline, PartiSet's features & 23.25 & 32.71 & feature quality: $+1.98$ UAR \\
+\textcolor{psblue}{\textbf{PartiSet}} & \textbf{26.62} & \textbf{37.92} & representation and fusion: $+3.37$ UAR $[1.70, 4.85]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Does separation by participant matter?} The decisive test for the evidence-preservation principle keeps the features, the fusion model and the training protocol fixed and changes only how the face evidence is distributed over the slots (Figure~\ref{fig:source}, Setting~B). Two controls keep the number of face tokens at nine and use the same frames. In \emph{replicated pooling}, every slot of a turn receives the same pooled frames, so the slots carry identical evidence. In \emph{random grouping}, each face frame is assigned to a random slot, so the slots hold disjoint but identity-free subsets. In both, the per-slot synchrony cues are replaced by their mean over slots, so that no grouping information leaks. The full model, which groups faces by participant, exceeds replicated pooling by $+1.37$ UAR points $[0.23, 2.56]$ (27 of 45 episodes) and random grouping by $+1.20$ points $[0.00, 2.43]$ (26 of 45), while the two controls do not differ from each other ($-0.17$, $[-1.04, 0.71]$). At an equal token budget, therefore, what improves the forecast is that each token carries the evidence of one person, not the number of tokens or frames. Collapsing all faces of a turn into a single token (no slots) gives 25.80\% UAR, a smaller difference to the full model ($+0.44$, $[-0.74, 1.84]$).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_source_controls}
+\caption[Source-preservation and role controls]{Controlled variants of PartiSet on the Hi-EF development cross-validation (Setting~B, ten seeds, 45 episodes). Each point is the paired difference between the full model (26.24\% UAR, 38.04\% WAR) and a variant trained with the same features, folds and seeds; positive values favour the full model.}
+\label{fig:source}
+\end{figure}
+
+\paragraph{Separation, not labels.} The \emph{labels} of the slots matter much less than their separation (Figure~\ref{fig:source}, lower part). Removing the slot embeddings, swapping A and L in half of the samples, applying one slot permutation to all turns, or breaking the continuity of slots across turns all leave UAR within 0.7 points of the full model, with intervals centred near zero. Replacing the query read-out by mean pooling has a similarly small effect. The model thus relies on the fact that evidence from different people is kept apart, and learns which source is relevant from the content of the tokens rather than from fixed role assignments.
+
+\paragraph{Does more structure help?} If participant separation is the essential ingredient, additional structure should add little. Table~\ref{tab:structure} confirms this. Treating the observed clips as unordered, adding relation-specific attention biases (time, person, evidence type), or replacing the encoder by its best additive approximation \citep{hessel2020emap} changes the held-out negative log-likelihood by at most 0.011. The EMAP comparison also shows that joint attention captures non-additive interactions between participant and context tokens, which account for about 5\% of the logit variance.
+
+\begin{table}[!htbp]
+\centering
+\caption[Structural variants]{Structural variants on the development data: change in temperature-scaled held-out negative log-likelihood relative to PartiSet (positive values are worse).}
+\label{tab:structure}
+\small
+\begin{tabular}{@{}l c@{}}
+\toprule
+Structural variant & $\Delta$NLL \\
+\midrule
+Clips I/II unordered & $+0.006$ \\
+Clips I--III unordered & $+0.008$ \\
+Relation biases (time, person, evidence type) & $+0.001$ \\
+Best additive approximation (EMAP) & $+0.011$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+%=====================================================================
+\section{RQ3: Whose Evidence, and When?}
+\label{sec:rq3}
+
+\paragraph{Retrained listener controls.} If the listener slot merely added capacity, filling it with any evidence would serve equally well. Figure~\ref{fig:listener} tests this with three controls, each retrained from scratch with the same number of tokens. Emptying the listener slot lowers UAR from 26.24\% to 24.51\% ($+1.73$ for the full model, $[0.67, 2.84]$); filling it with the other-participant slot lowers it to 23.98\% ($+2.26$, $[1.07, 3.40]$). The strongest test is the \emph{sham listener}, in which the listener slot of every sample is replaced by the listener of another sample, in training and in evaluation. It yields the lowest UAR, 23.36\%: the full model is better by $+2.88$ points $[1.39, 4.22]$ and by $+4.42$ WAR points $[2.39, 6.38]$, in 34 of 45 episodes. The sham listener is even worse than an empty slot ($-1.15$, $[-2.19, -0.06]$): evidence from the wrong conversation misleads the model. The contribution of the listener slot therefore lies in its \emph{content}, namely the reactions of a person present in the same conversation.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_listener}
+\caption[Retrained listener controls]{Retrained listener controls (Setting~B). (a) Ensemble UAR of each arm (bars) and UAR of its ten seeds (dots). (b) Paired UAR differences with 95\% episode-level intervals. All arms keep the number of tokens of the full model and are trained and evaluated under the same control.}
+\label{fig:listener}
+\end{figure}
+
+\paragraph{Evidence from earlier turns.} Figure~\ref{fig:temporal}a shows that listener evidence is useful in every turn and most useful when kept across all of them. Retaining listener tokens only from clip III or only from clips I/II gives 24.86\% and 25.15\% UAR, compared with 24.04\% without listener tokens and 26.62\% with all three clips: earlier and more recent turns carry complementary information. The model is also robust to shorter observations (Figure~\ref{fig:temporal}b). When clip III is truncated to 80\% or 60\% of its length, in training and inference, PartiSet retains 25.73\% and 25.08\% UAR; even with 60\% of the last clip it remains above the feature-matched Baseline observing the full clip (23.25\%).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_temporal}
+\caption[Listener evidence across turns and truncation]{Temporal evidence (Setting~A). (a) UAR when listener tokens are kept from different turns. (b) UAR when the last observed clip is truncated in training and inference; horizontal lines show the Baseline models with the full clip.}
+\label{fig:temporal}
+\end{figure}
+
+\paragraph{Is it necessary to identify the responder?} One might expect the best listener to be the true future responder. To test this, the responder B is identified from the target clip, a procedure used only for analysis, and placed in the listener slot. This oracle assignment yields 26.44\% UAR, compared with 26.62\% for the visibility-based proxy: accurate identification brings no aggregate improvement. Figure~\ref{fig:responder}a explains why. When the proxy coincides with the responder, keeping listener tokens improves UAR by 5.19 points; when the proxy is another participant, the change is close to zero ($+0.03$); and when the responder is not visible at all, listener tokens still add 4.28 points, presumably because they convey the reaction of the audience to the last turn. The value of participant-level evidence thus depends on the interaction configuration rather than on knowing who will speak.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_responder}
+\caption[Responder identity and listener evidence]{Responder identity and listener evidence on the development data. (a) UAR change from keeping listener tokens, by responder group (Setting~A); groups may overlap and use the target clip for analysis only. (b) Advantage of PartiSet over the Baseline with PartiSet's features in each responder group, with 95\% intervals; filled markers exclude zero.}
+\label{fig:responder}
+\end{figure}
+
+The advantage over the feature-matched Baseline is present in every responder group (Figure~\ref{fig:responder}b): $+3.02$ points when the responder is the proxy, $+3.37$ when the responder is visible but not the proxy, and $+3.94$ and $+5.63$ in the two smaller groups where the responder is unseen or cannot be determined.
+
+
+%=====================================================================
+\section{RQ4: Generality and Efficiency}
+\label{sec:rq4}
+
+\paragraph{MELD.} On the MELD forecasting adaptation (Table~\ref{tab:main}), PartiSet obtains the highest UAR among the supervised models, 16.85\%, compared with 15.27\% for the ViT Baseline ($+1.58$ points, $[-0.35, 3.90]$) and 16.42\% for the strongest ViT configuration. WAR follows a different pattern: the Baseline reaches 45.34\% against 39.30\% for PartiSet. Figure~\ref{fig:meld}a shows the reason. The Baseline predicts \textit{neutral} for 90.8\% of the test windows and recalls no example of \textit{disgust}, \textit{fear}, \textit{happy}, \textit{sad} or \textit{surprise}; its WAR approaches the 47.80\% of a classifier that always answers \textit{neutral}, whose UAR is 14.29\%. PartiSet predicts \textit{neutral} for 70.5\% of the windows and recalls \textit{angry}, \textit{happy}, \textit{fear} and \textit{surprise} examples. Its operating point coincides with that of the strongest ViT configuration (Figure~\ref{fig:meld}c), with which it is on par in WAR ($+0.45$, $[-1.98, 2.99]$). Qwen2.5-VL reaches the highest UAR on MELD but the lowest WAR. The WAR differences on MELD thus mainly reflect how strongly each model favours the majority class.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_meld}
+\caption[Behaviour on MELD and the UAR--WAR plane]{(a) MELD test set: recall per class and share of \textit{neutral} predictions. (b, c) Position of all models in the UAR--WAR plane on the two test sets; the cross marks a classifier that always predicts \textit{neutral}.}
+\label{fig:meld}
+\end{figure}
+
+\paragraph{Conversation types.} Figure~\ref{fig:dynamics}a examines whether the advantage is limited to crowded scenes. PartiSet exceeds the feature-matched Baseline by about 3.2 UAR points in samples with at most two visible people and by 3.5 points in samples with three or more, with WAR gains of 5.2 points in both groups: participant-level evidence helps whenever evidence comes from more than one source, not only in large groups. Figure~\ref{fig:dynamics}b separates samples in which the responder repeats the emotion of speaker A (mirror) from those in which the emotion changes. PartiSet improves both groups, by $+5.84$ UAR points $[2.88, 9.60]$ in mirror samples and by $+1.81$ points $[0.25, 3.37]$ in non-mirror samples.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_people_dynamics}
+\caption[Results by conversation type]{Results by conversation type on the development data (Setting~A). (a) UAR by number of people detected in clips I--III. (b) UAR when the target emotion repeats that of speaker A (mirror) or changes (non-mirror); groups are defined with the true labels for analysis only.}
+\label{fig:dynamics}
+\end{figure}
+
+\paragraph{Efficiency.} Organising evidence by participant also makes fusion inexpensive, because a small, fixed set of tokens replaces frame-level sequences (Figure~\ref{fig:efficiency}). Measured on precomputed features on the same GPU, the fusion stage of PartiSet has 0.71M trainable parameters instead of 34.1M (48 times fewer), requires 17--30M FLOPs per sample instead of 1.9G (63--111 times fewer, depending on the number of face frames), runs a forward pass 15 times faster, and uses about a quarter of the peak training memory. Participant grouping adds 2.5 ms per sample. Face analysis is the dominant pre-processing step (median 2.1 s per clip) and is performed once per clip.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig_efficiency}
+\caption[Efficiency of the fusion stage]{Efficiency of the fusion stage relative to the ViT Baseline, measured on precomputed features (Tesla T4, batch 64). The FLOP range reflects 4 to 24 face frames per participant--turn cell.}
+\label{fig:efficiency}
+\end{figure}
+

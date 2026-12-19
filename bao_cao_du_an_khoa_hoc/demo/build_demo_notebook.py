@@ -57,7 +57,7 @@ print('code:', os.path.dirname(CODE_SRC), '| device:', DEV)
 code("""
 # ======== CONFIG ========
 MAIN = 'sample01332'      # PartiSet right (happy, p = 0.87), ViT Baseline wrong (neutral)
-FAIL = 'sample01308'      # both models wrong: a happy context, the responder turns sad
+FAIL = 'sample01308'      # both models predict happy; the responder is sad
 SEEDS = [42, 123, 456, 789, 1024]          # seeds of the held-out test run
 QUICK = False                              # True: one seed only (faster, probabilities differ from the paper's ensemble)
 if QUICK:
@@ -279,7 +279,7 @@ for k in kinds:
 print(pd.DataFrame(rows).to_string(index=False))
 print('Note: these changes are applied to a model trained with the true listener; the report retrains a model under each change.')
 """),
-md("## Scene 4: where does the model look?"),
+md("## Scene 4 (optional): where does the model look?\n\nOn sample01332 the attention of the query is almost uniform over the tokens (0.04 to 0.08), so this scene shows little; the listener what-if of scene 3 is the clearer explanation."),
 code("""
 att = query_attention(b)[0]
 face = att[:9].reshape(3, 3); ctx = att[9:].reshape(2, 3)
@@ -299,7 +299,7 @@ show_sample(FAIL, save='scene5_failure_sample')
 nf = row_of[FAIL]
 p_f = probs(batch_of(nf))[0]
 bars([('ViT Baseline', np.array(BASELINE[FAIL]), COL['bl']), ('PartiSet', p_f, COL['ps'])], y[nf],
-     f'{FAIL}: both models carry the happy context forward; the responder turns sad', save='scene5_failure')
+     f'{FAIL}: both models predict happy; the responder is sad', save='scene5_failure')
 """),
 ]
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},

@@ -23,6 +23,7 @@ from matplotlib.patches import Patch
 
 D, OUT = sys.argv[1], sys.argv[2]
 K = 7
+SPLIT_DEV, SPLIT_TEST = '#1757ac', BL   # partition colours, as in the protocol diagram (development blue, test orange)
 LOG = {}
 
 
@@ -92,11 +93,11 @@ dev = np.bincount(G41['y'], minlength=K) / len(G41['y']) * 100
 tst = np.bincount(HT['y'], minlength=K) / len(HT['y']) * 100
 mld = np.bincount(MT['y'], minlength=K) / len(MT['y']) * 100
 ax = axes[0]
-ax.bar(x - 0.2, dev, 0.38, color='#5f5f5f', label=f'Development (n = {len(G41["y"]):,})')
-ax.bar(x + 0.2, tst, 0.38, color='#bdbdbd', label=f'Test (n = {len(HT["y"])})')
+ax.bar(x - 0.2, dev, 0.38, color=SPLIT_DEV, label=f'Development (n = {len(G41["y"]):,})')
+ax.bar(x + 0.2, tst, 0.38, color=SPLIT_TEST, label=f'Test (n = {len(HT["y"])})')
 ax.set_title('(a) Hi-EF'); ax.set_ylabel('% of samples'); ax.set_ylim(0, 34); ax.legend(loc='upper left', ncol=2, fontsize=8)
 ax = axes[1]
-ax.bar(x, mld, 0.6, color='#5f5f5f', label='Test (n = 1,341)')
+ax.bar(x, mld, 0.6, color=SPLIT_TEST, label='Test (n = 1,341)')
 ax.set_title('(b) MELD (forecasting windows)'); ax.set_ylim(0, 58); ax.legend(loc='upper left', fontsize=8)
 for ax in axes:
     ax.set_xticks(x, CLASSES, rotation=35, ha='right'); ax.grid(axis='y'); ax.set_axisbelow(True)
@@ -108,7 +109,7 @@ stats = [('Three or more people in the sample', 47.2), ('B seen in clips I–III
          ('Clip I/II speaker is a third person', 38.6), ('A and B in the same frame (clip III)', 0.7)]
 fig, ax = plt.subplots(figsize=(FULL_W * 0.78, 2.0))
 yy = np.arange(len(stats))[::-1]
-ax.barh(yy, [s[1] for s in stats], 0.6, color='#5f5f5f')
+ax.barh(yy, [s[1] for s in stats], 0.6, color=SPLIT_DEV)
 for yi, (_, v) in zip(yy, stats):
     ax.text(v + 1.2, yi, f'{v:.1f}', va='center', fontsize=8.5, color=INK)
 ax.set_yticks(yy, [s[0] for s in stats]); ax.set_xlim(0, 100); ax.set_xlabel('% of development samples')
